@@ -1,0 +1,209 @@
+import React, { useState } from 'react';
+import { Sparkles, Download, RefreshCw } from 'lucide-react';
+
+export default function WallpaperGenerator() {
+  const [topic, setTopic] = useState('nature');
+  const [prompt, setPrompt] = useState('');
+  const [wallpaper, setWallpaper] = useState(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const topics = [
+    { value: 'nature', label: 'Nature', colors: ['#10b981', '#059669', '#047857'] },
+    { value: 'abstract', label: 'Abstract', colors: ['#8b5cf6', '#7c3aed', '#6d28d9'] },
+    { value: 'space', label: 'Space', colors: ['#1e1b4b', '#312e81', '#3730a3'] },
+    { value: 'ocean', label: 'Ocean', colors: ['#0ea5e9', '#0284c7', '#0369a1'] },
+    { value: 'sunset', label: 'Sunset', colors: ['#f97316', '#ea580c', '#dc2626'] },
+    { value: 'city', label: 'City', colors: ['#64748b', '#475569', '#334155'] },
+    { value: 'mountains', label: 'Mountains', colors: ['#78716c', '#57534e', '#44403c'] },
+    { value: 'minimal', label: 'Minimal', colors: ['#e5e7eb', '#d1d5db', '#9ca3af'] }
+  ];
+
+  const generateWallpaper = () => {
+    setIsGenerating(true);
+    
+    setTimeout(() => {
+      const selectedTopic = topics.find(t => t.value === topic);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1920;
+      canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
+
+      // Create gradient background
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, selectedTopic.colors[0]);
+      gradient.addColorStop(0.5, selectedTopic.colors[1]);
+      gradient.addColorStop(1, selectedTopic.colors[2]);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Add pattern based on topic
+      ctx.globalAlpha = 0.3;
+      for (let i = 0; i < 100; i++) {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height;
+        const size = Math.random() * 100 + 50;
+        
+        if (topic === 'abstract') {
+          ctx.fillStyle = selectedTopic.colors[Math.floor(Math.random() * 3)];
+          ctx.fillRect(x, y, size, size);
+        } else if (topic === 'space') {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(x, y, Math.random() * 3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (topic === 'nature' || topic === 'mountains') {
+          ctx.fillStyle = selectedTopic.colors[Math.floor(Math.random() * 3)];
+          ctx.beginPath();
+          ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (topic === 'ocean') {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo(x + size / 2, y + 20, x + size, y);
+          ctx.stroke();
+        }
+      }
+
+      // Add text if prompt exists
+      if (prompt.trim()) {
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.font = 'bold 72px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+        ctx.shadowBlur = 10;
+        ctx.fillText(prompt, canvas.width / 2, canvas.height / 2);
+      }
+
+      setWallpaper(canvas.toDataURL('image/png'));
+      setIsGenerating(false);
+    }, 1500);
+  };
+
+  const downloadWallpaper = () => {
+    if (!wallpaper) return;
+    const link = document.createElement('a');
+    link.download = `wallpaper-${topic}-${Date.now()}.png`;
+    link.href = wallpaper;
+    link.click();
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-8">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <Sparkles className="w-10 h-10 text-purple-400" />
+            <h1 className="text-5xl font-bold text-white">AI Wallpaper Generator</h1>
+          </div>
+          <p className="text-purple-200 text-lg">Create stunning wallpapers with just a few clicks</p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Control Panel */}
+          <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20">
+            <h2 className="text-2xl font-bold text-white mb-6">Customize Your Wallpaper</h2>
+            
+            <div className="space-y-6">
+              <div>
+                <label className="block text-purple-200 font-semibold mb-3">Choose Topic</label>
+                <div className="grid grid-cols-2 gap-3">
+                  {topics.map((t) => (
+                    <button
+                      key={t.value}
+                      onClick={() => setTopic(t.value)}
+                      className={`p-4 rounded-xl font-semibold transition-all ${
+                        topic === t.value
+                          ? 'bg-purple-500 text-white shadow-lg scale-105'
+                          : 'bg-white/5 text-purple-200 hover:bg-white/10'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-purple-200 font-semibold mb-3">
+                  Custom Text (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder="Enter text to display on wallpaper..."
+                  className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white placeholder-purple-300/50 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  maxLength={50}
+                />
+                <p className="text-purple-300/70 text-sm mt-2">{prompt.length}/50 characters</p>
+              </div>
+
+              <button
+                onClick={generateWallpaper}
+                disabled={isGenerating}
+                className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 disabled:from-gray-500 disabled:to-gray-600 text-white font-bold py-4 px-6 rounded-xl transition-all shadow-lg hover:shadow-xl disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {isGenerating ? (
+                  <>
+                    <RefreshCw className="w-5 h-5 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-5 h-5" />
+                    Generate Wallpaper
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Preview Panel */}
+          <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20">
+            <h2 className="text-2xl font-bold text-white mb-6">Preview</h2>
+            
+            <div className="space-y-4">
+              {wallpaper ? (
+                <>
+                  <div className="relative aspect-video bg-black/20 rounded-xl overflow-hidden border border-white/20">
+                    <img 
+                      src={wallpaper} 
+                      alt="Generated wallpaper" 
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <button
+                    onClick={downloadWallpaper}
+                    className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+                  >
+                    <Download className="w-5 h-5" />
+                    Download (1920x1080)
+                  </button>
+                  <p className="text-purple-200 text-sm text-center">
+                    Your wallpaper is ready! Click to download.
+                  </p>
+                </>
+              ) : (
+                <div className="aspect-video bg-black/20 rounded-xl border border-white/20 flex items-center justify-center">
+                  <div className="text-center text-purple-300">
+                    <Sparkles className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                    <p className="text-lg">Your wallpaper will appear here</p>
+                    <p className="text-sm mt-2 opacity-70">Select a topic and click generate</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 text-center text-purple-300/70 text-sm">
+          <p>💡 Tip: Try different topics and add custom text to personalize your wallpaper!</p>
+        </div>
+      </div>
+    </div>
+  );
+}
